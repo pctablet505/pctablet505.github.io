@@ -59,7 +59,7 @@ Common to every entry:
 | `date` | for single-date things | Same format. Articles, certificates, awards, merges. |
 | `skills` | Experience, Work | List of skill and tool names, as a resume would write them: `[YOLO, U-Net, TFLite, Kotlin]`. |
 | `one_line` | Experience, Work | One sentence of 25 words or fewer, result first. Used on cards and as the base of a resume bullet. Entries with `wording: exact` keep their approved sentence at any length. |
-| `short` | no | The same facts in fewer words, for the home page where `one_line` is too long. In `oss-summary` it finishes the sentence that the `merged` number starts. |
+| `short` | no | The same facts in fewer words, for the home page where `one_line` is too long. |
 | `links` | no | List of `{label: ..., url: ...}`. |
 | `related` | no | List of other entry ids. |
 | `wording` | no | `exact`: tools must reuse this entry's text word for word, never rephrase it. |

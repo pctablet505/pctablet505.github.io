@@ -1299,7 +1299,6 @@ links:
 ```yaml
 id: oss-summary
 priority: 1
-short: "most of them in Keras and KerasHub"
 numbers:
   - id: merged
     value: "100+"

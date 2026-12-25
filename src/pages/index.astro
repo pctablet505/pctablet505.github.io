@@ -9,8 +9,7 @@ import {
 // One project from each area with its picture, then the rest of the first-rank work in a line each.
 const featured = byAreaInTurn(work().filter((e) => e.priority === 1));
 const jobs = byDate(section('Experience'));
-const oss = profile.byId.get('oss-summary')!;
-const merged = oss.numbers.find((n) => n.id === 'merged')!;
+const oss = (id: string) => profile.byId.get('oss-summary')!.numbers.find((n) => n.id === id)!;
 const rows = (es: typeof featured, line: (e: (typeof featured)[number]) => string | undefined) =>
   es.map((e) => ({ href: entryHref(e), title: e.title, line: line(e) }));
 const more = rows(featured.slice(4), (e) => e.short ?? e.one_line);
@@ -53,7 +52,7 @@ const contacts = [
       <div class="grid two">
         {featured.slice(0, 4).map((e) => (
           <article class="card feature" data-area={e.area}>
-            <div class="fig"><HomePicture entry={e} /></div>
+            <HomePicture entry={e} />
             <div class="body">
               <div class="meta"><span class="dot" />{AREA_META[e.area!].label} · {years(e)}</div>
               <h3><a href={entryHref(e)}>{e.title}</a></h3>
@@ -73,7 +72,7 @@ const contacts = [
   <section class="section">
     <div class="wrap">
       <h2>Open source</h2>
-      <p><a href={merged.source}><b>{merged.value}</b> {merged.what}</a>, {oss.short}.</p>
+      <p><a href={oss('merged').source}><b>{oss('merged').value}</b> {oss('merged').what}</a>, {oss('keras').value} of them in Keras and KerasHub.</p>
       <a class="more" href="/open-source/">Open source →</a>
     </div>
   </section>
@@ -127,7 +126,7 @@ const contacts = [
   }
   /* Three buttons stay on one line down to a 360 px screen. */
   .hero .btn {
-    padding-inline: min(1.1rem, 3.9vw);
+    padding-inline: clamp(0.7rem, 8vw - 1.05rem, 1.1rem);
   }
   .card {
     gap: 0;

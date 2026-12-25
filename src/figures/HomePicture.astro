@@ -1,8 +1,7 @@
 ---
 // The small still pictures on the home page, one per project. Their numbers come from PROFILE.md. The barcode is a real
 // EAN-13 encoding and the trace follows the physics of a 1 m fall: both are illustrations, not recordings. A project
-// without a picture here shows the moving figure from its card on the Work page.
-import Fig from '../components/Fig.astro';
+// without a picture here gets a card without one.
 import { fallAt, fallFrom, fallTo } from '../lib/drop';
 import { bars, ean13 } from '../lib/ean13';
 import type { Entry } from '../lib/profile';
@@ -40,7 +39,7 @@ const lines = (g?.lines ?? []).map((l, i) => {
 });
 ---
 {e.id === 'keras-pytorch-speed' ? (
-  <svg viewBox="0 0 356 124" preserveAspectRatio="xMinYMid" role="img" aria-label={`Time per call: ${times.map((t) => `${t.ms} ms in ${t.month}`).join(', ')}.`}>
+  <svg class="fig" viewBox="0 0 356 124" preserveAspectRatio="xMinYMid" role="img" aria-label={`Time per call: ${times.map((t) => `${t.ms} ms in ${t.month}`).join(', ')}.`}>
     <text x="20" y="26" class="b">Generating 32 tokens, time per call</text>
     {times.map((t, i) => (
       <g>
@@ -50,7 +49,7 @@ const lines = (g?.lines ?? []).map((l, i) => {
     ))}
   </svg>
 ) : e.id === 'damaged-barcodes' ? (
-  <svg viewBox="0 0 356 124" preserveAspectRatio="xMinYMid" role="img" aria-label={`Illustration: a scuffed barcode, read as ${CODE}.`}>
+  <svg class="fig" viewBox="0 0 356 124" preserveAspectRatio="xMinYMid" role="img" aria-label={`Illustration: a scuffed barcode, read as ${CODE}.`}>
     <g transform="rotate(-4 92 62)">
       <rect x="20" y="20" width="150" height="84" rx="6" fill="#ffffff" stroke="var(--line-2)" />
       {bars(ean13(CODE), 34, 122).map((b) => <rect x={b.x.toFixed(2)} y="32" width={b.w.toFixed(2)} height="60" fill="#0f172a" />)}
@@ -62,7 +61,7 @@ const lines = (g?.lines ?? []).map((l, i) => {
     <text x="218" y="76" class="v code">{CODE}</text>
   </svg>
 ) : e.id === 'drop-detection' ? (
-  <svg viewBox="0 0 356 124" preserveAspectRatio="xMinYMid" role="img" aria-label="Illustration: the motion of a falling phone, at rest, in free fall, then the impact.">
+  <svg class="fig" viewBox="0 0 356 124" preserveAspectRatio="xMinYMid" role="img" aria-label="Illustration: the motion of a falling phone, at rest, in free fall, then the impact.">
     <rect x={tx(fallFrom)} y="16" width={tx(fallTo) - tx(fallFrom)} height="84" fill="var(--sensing)" opacity="0.13" />
     <line x1="20" x2="336" y1="100" y2="100" stroke="var(--line-2)" />
     <path d={trace} fill="none" stroke="var(--sensing)" stroke-width="2.2" stroke-linejoin="round" />
@@ -71,7 +70,7 @@ const lines = (g?.lines ?? []).map((l, i) => {
     <text x={tx(fallTo) + 16} y="36" class="v">impact</text>
   </svg>
 ) : e.id === 'rl-alpha-labs' && g ? (
-  <svg viewBox="0 0 356 124" preserveAspectRatio="xMinYMid" role="img" aria-label={`${e.chart!.title}: ${lines.map((l) => `${l.label} ${l.value}`).join(', ')}.`}>
+  <svg class="fig" viewBox="0 0 356 124" preserveAspectRatio="xMinYMid" role="img" aria-label={`${e.chart!.title}: ${lines.map((l) => `${l.label} ${l.value}`).join(', ')}.`}>
     <text x="20" y="20" class="b">{e.chart!.title}</text>
     {lines.toReversed().map((l) => <path d={l.d} fill={l.high ? l.color : 'none'} opacity={l.high ? 0.45 : 1} stroke={l.high ? 'none' : l.color} stroke-width="2.6" />)}
     {lines.map((l, i) => (
@@ -84,10 +83,12 @@ const lines = (g?.lines ?? []).map((l, i) => {
     <text x="20" y="119" class="ax">{g.from}</text>
     <text x="152" y="119" text-anchor="middle" class="ax">{Math.floor(g.from + g.years)}</text>
   </svg>
-) : <Fig id={e.id} />}
+) : null}
 
 <style>
   svg {
+    display: block;
+    width: 100%;
     max-height: 9.5rem;
   }
   text {
