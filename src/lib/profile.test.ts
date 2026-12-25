@@ -80,7 +80,7 @@ test('the addresses of the demo pages that were taken down lead to work pages th
   const { byId } = parseProfile(real);
   assert.equal(config.redirects?.['/demos/'], '/work/');
   for (const demo of ['barcode-reader', 'which-hand', 'face-attention']) {
-    const to = String(config.redirects?.[`/demos/${demo}/`]);
+    const to: string = String(config.redirects?.[`/demos/${demo}/`]);
     assert.equal(byId.get(to.match(/^\/work\/([^/]+)\/$/)?.[1] ?? '')?.section, 'Work', `/demos/${demo}/ leads to ${to}`);
   }
 });
