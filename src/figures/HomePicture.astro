@@ -1,0 +1,108 @@
+---
+// The small still pictures on the home page, one per project. Their numbers come from PROFILE.md. The barcode is a real
+// EAN-13 encoding and the trace follows the physics of a 1 m fall: both are illustrations, not recordings. A project
+// without a picture here shows the moving figure from its card on the Work page.
+import Fig from '../components/Fig.astro';
+import { fallAt, fallFrom, fallTo } from '../lib/drop';
+import { bars, ean13 } from '../lib/ean13';
+import type { Entry } from '../lib/profile';
+
+interface Props {
+  entry: Entry;
+}
+const { entry: e } = Astro.props;
+const path = (pts: number[][]) => 'M' + pts.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join('L');
+
+// Two times per call, read from the sentence under the headline number.
+const speed = e.numbers.find((n) => n.id === 'compiled')?.what.match(/(\w+) \d+ against (\w+) \d+ \((\S+) → (\S+) ms per call\)/);
+if (e.id === 'keras-pytorch-speed' && !speed) {
+  throw new Error('HomePicture: keras-pytorch-speed "compiled" should end "<month> <day> against <month> <day> (<a> → <b> ms per call)"');
+}
+const times = speed ? [1, 2].map((i) => ({ month: speed[i], ms: Number(speed[i + 2]) })) : [];
+const BAR = 226 / Math.max(...times.map((t) => t.ms));
+
+const CODE = '5901234123457';
+
+// A phone dropped from 1 m, in g, over 1.6 s.
+const tx = (t: number) => 20 + (t / 1.6) * 316;
+const trace = path(Array.from({ length: 201 }, (_, i) => [tx(i * 0.008), 100 - 13.6 * fallAt(i * 0.008)]));
+
+// Each line grows the start amount at the yearly rate the study reports.
+const g = e.chart?.growth;
+const start = Number(g?.start.match(/[\d.]+/)?.[0]);
+const lines = (g?.lines ?? []).map((l, i) => {
+  const at = (rate: number, t: number) => start * (1 + rate / 100) ** t;
+  const curve = (rate: number) => Array.from({ length: 41 }, (_, k) => [20 + k * 3.75, 103 - 6.5 * at(rate, (g!.years * k) / 40)]);
+  const ends = [l.rate, ...(l.high ? [l.high] : [])].map((r) => at(r, g!.years).toFixed(1));
+  const low = curve(l.rate);
+  const high = curve(l.high ?? l.rate);
+  return { ...l, d: path(l.high ? [...high, ...low.reverse()] : low), y: (high[40][1] + curve(l.rate)[40][1]) / 2, value: g!.start.replace(/[\d.]+/, ends.join('–')), color: ['var(--projects)', 'var(--bulb)'][i] };
+});
+---
+{e.id === 'keras-pytorch-speed' ? (
+  <svg viewBox="0 0 356 124" role="img" aria-label={`Time per call: ${times.map((t) => `${t.ms} ms in ${t.month}`).join(', ')}.`}>
+    <text x="20" y="26" class="b">Generating 32 tokens, time per call</text>
+    {times.map((t, i) => (
+      <g>
+        <rect x="20" y={40 + i * 40} width={t.ms * BAR} height="22" rx="4" fill={i ? 'var(--performance)' : 'var(--ink-3)'} />
+        <text x={30 + t.ms * BAR} y={56 + i * 40} class="v">{t.ms} ms, {t.month}</text>
+      </g>
+    ))}
+  </svg>
+) : e.id === 'damaged-barcodes' ? (
+  <svg viewBox="0 0 356 124" role="img" aria-label={`Illustration: a scuffed barcode, read as ${CODE}.`}>
+    <g transform="rotate(-4 92 62)">
+      <rect x="20" y="20" width="150" height="84" rx="6" fill="#ffffff" stroke="var(--line-2)" />
+      {bars(ean13(CODE), 34, 122).map((b) => <rect x={b.x.toFixed(2)} y="32" width={b.w.toFixed(2)} height="60" fill="#0f172a" />)}
+      <g fill="#a8a29e" opacity="0.94"><ellipse cx="74" cy="50" rx="19" ry="14" /><ellipse cx="126" cy="78" rx="13" ry="10" /></g>
+      <rect x="100" y="28" width="14" height="70" fill="#ffffff" opacity="0.78" transform="rotate(16 107 62)" />
+    </g>
+    <path d="M184 62h22m-7-6 7 6-7 6" fill="none" stroke="var(--ink-3)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+    <text x="218" y="56">read</text>
+    <text x="218" y="76" class="v code">{CODE}</text>
+  </svg>
+) : e.id === 'drop-detection' ? (
+  <svg viewBox="0 0 356 124" role="img" aria-label="Illustration: the motion of a falling phone, at rest, in free fall, then the impact.">
+    <rect x={tx(fallFrom)} y="16" width={tx(fallTo) - tx(fallFrom)} height="84" fill="var(--sensing)" opacity="0.13" />
+    <line x1="20" x2="336" y1="100" y2="100" stroke="var(--line-2)" />
+    <path d={trace} fill="none" stroke="var(--sensing)" stroke-width="2.2" stroke-linejoin="round" />
+    <text x="24" y="78">at rest</text>
+    <text x={(tx(fallFrom) + tx(fallTo)) / 2} y="36" text-anchor="middle" class="b">free fall</text>
+    <text x={tx(fallTo) + 16} y="36" class="v">impact</text>
+  </svg>
+) : e.id === 'rl-alpha-labs' && g ? (
+  <svg viewBox="0 0 356 124" role="img" aria-label={`${e.chart!.title}: ${lines.map((l) => `${l.label} ${l.value}`).join(', ')}.`}>
+    <text x="20" y="20" class="b">{e.chart!.title}</text>
+    {lines.toReversed().map((l) => <path d={l.d} fill={l.high ? l.color : 'none'} opacity={l.high ? 0.45 : 1} stroke={l.high ? 'none' : l.color} stroke-width="2.6" />)}
+    {lines.map((l, i) => (
+      <g>
+        <circle cx="170" cy={l.y} r="4" fill={l.color} />
+        <text x="182" y={42 + i * 38}>{l.label}</text>
+        <text x="182" y={58 + i * 38} class="v">{l.value}</text>
+      </g>
+    ))}
+    <text x="20" y="119" class="ax">{g.from}</text>
+    <text x="170" y="119" text-anchor="middle" class="ax">{Math.floor(g.from + g.years)}</text>
+  </svg>
+) : <Fig id={e.id} />}
+
+<style>
+  text {
+    font: 500 13px var(--font-sans);
+    fill: var(--ink-2);
+  }
+  .b,
+  .v {
+    font-weight: 600;
+  }
+  .v {
+    fill: var(--ink);
+  }
+  .code {
+    font: 700 13.5px var(--font-mono);
+  }
+  .ax {
+    font-size: 12px;
+    fill: var(--ink-3);
+  }
+</style>

@@ -6,8 +6,7 @@ import path from 'node:path';
 import { parse as parseYaml } from 'yaml';
 
 export const SECTIONS = [
-  'Identity', 'About', 'Experience', 'Work', 'Open source', 'Writing', 'Notes', 'Demos', 'Education',
-  'Certificates', 'Awards',
+  'Identity', 'About', 'Experience', 'Work', 'Open source', 'Writing', 'Notes', 'Education', 'Certificates', 'Awards',
 ] as const;
 export type SectionName = (typeof SECTIONS)[number];
 
@@ -25,7 +24,6 @@ const REQUIRED: Partial<Record<SectionName, string[]>> = {
   'Open source': ['id', 'priority'],
   Writing: ['id', 'priority', 'date', 'venue', 'url'],
   Notes: ['id', 'priority', 'venue', 'url'],
-  Demos: ['id', 'priority', 'status', 'related', 'now'],
   Education: ['id', 'priority', 'issuer'],
   Certificates: ['id', 'priority', 'issuer'],
   Awards: ['id', 'priority', 'issuer'],
@@ -88,6 +86,7 @@ export interface Entry {
   parts: Part[];
   fields: Record<string, unknown>;
   one_line?: string;
+  short?: string;
   org?: string;
   title_field?: string;
   location?: string;
@@ -100,14 +99,11 @@ export interface Entry {
   numbers: Num[];
   links: Link[];
   related: string[];
-  demo?: string;
   wording?: string;
   url?: string;
   venue?: string;
   issuer?: string;
   image?: string;
-  now?: string;
-  live_url?: string;
   figure?: Figure;
   chart?: Chart;
   report?: Report;
@@ -125,7 +121,6 @@ export interface Identity {
   photo: string | null;
   resume: string | null;
   languages: string[];
-  proof: string[];
 }
 export interface Profile {
   identity: Identity;
@@ -220,6 +215,7 @@ function toEntry(section: SectionName, block: Block): Entry {
     parts: blocks.map((b) => ({ name: b.heading, md: join(b.lines) })),
     fields: f,
     one_line: str(f.one_line),
+    short: str(f.short),
     org: str(f.org),
     title_field: str(f.title),
     location: str(f.location),
@@ -239,14 +235,11 @@ function toEntry(section: SectionName, block: Block): Entry {
     })),
     links: list<Link>(f.links),
     related: list<string>(f.related).map(String),
-    demo: str(f.demo),
     wording: str(f.wording),
     url: str(f.url),
     venue: str(f.venue),
     issuer: str(f.issuer),
     image: str(f.image),
-    now: str(f.now),
-    live_url: str(f.live_url),
     figure: f.figure as Figure | undefined,
     chart: f.chart ? { ...(f.chart as Chart), as_of: String((f.chart as Chart).as_of ?? '') } : undefined,
     closed: f.closed ? { ...(f.closed as Closed), as_of: String((f.closed as Closed).as_of ?? '') } : undefined,
@@ -277,7 +270,6 @@ function check(p: Profile): string[] {
       if (!AREAS.includes(e.area as never)) at(e, `area must be one of ${AREAS.join(', ')}`);
       if (!STATUSES.includes(e.status as never)) at(e, `status must be one of ${STATUSES.join(', ')}`);
     }
-    if (e.section === 'Demos' && !['planned', 'live'].includes(String(e.status))) at(e, 'demo status must be planned or live');
     const names = e.parts.map((x) => x.name);
     const order = PART_NAMES.filter((n) => names.includes(n));
     if (names.some((n) => !PART_NAMES.includes(n as never)) || names.join('|') !== order.join('|')) {
@@ -297,7 +289,7 @@ function check(p: Profile): string[] {
     }
     if (e.one_line && e.wording !== 'exact' && e.one_line.split(/\s+/).length > 25) at(e, 'one_line is over 25 words');
     if (e.section === 'Work' || e.section === 'Experience') {
-      const text = [e.one_line ?? '', e.summary, ...e.parts.map((x) => x.md)].join('\n');
+      const text = [e.one_line ?? '', e.short ?? '', e.summary, ...e.parts.map((x) => x.md)].join('\n');
       const extra = [...measurements(text)].filter((t) => !declared.has(t));
       if (extra.length) at(e, `measurements in the text that are not in numbers: ${extra.join(', ')}`);
     }
@@ -349,24 +341,17 @@ function check(p: Profile): string[] {
     if (e.url && !/^https?:\/\//.test(e.url)) at(e, `bad url "${e.url}"`);
   }
   const jobs = new Set(p.entries.filter((e) => e.section === 'Experience').map((e) => e.id));
-  const demos = new Set(p.entries.filter((e) => e.section === 'Demos').map((e) => e.id));
   for (const e of p.entries) {
     if (e.section === 'Work' && !jobs.has(e.org ?? '') && e.org !== 'personal') at(e, `org "${e.org}" is not an Experience id or personal`);
-    if (e.demo && !demos.has(e.demo)) at(e, `demo "${e.demo}" points nowhere`);
     for (const r of e.related) if (!p.byId.has(r)) at(e, `related "${r}" points nowhere`);
   }
   const id = p.identity;
   for (const k of ['handle', 'name', 'headline', 'location'] as const) if (!id[k]) errs.push(`PROFILE.md: Identity: missing ${k}`);
   // The card has room for four labels on one line.
   if (id.focus.length > 4 || id.focus.some((f) => !f.trim())) errs.push('PROFILE.md: Identity: focus takes at most four labels, none empty');
-  for (const ref of id.proof) {
-    const [eid, nid] = ref.split('.');
-    if (!p.byId.get(eid)?.numbers.some((n) => n.id === nid)) errs.push(`PROFILE.md: Identity: proof "${ref}" points nowhere`);
-  }
-  // About links to the site's own work and demo pages must point at an entry that exists.
-  for (const [, kind, eid] of p.about.matchAll(/\]\(\/(work|demos)\/([^/)]+)\/?\)/g)) {
-    const want = kind === 'work' ? 'Work' : 'Demos';
-    if (p.byId.get(eid)?.section !== want) errs.push(`PROFILE.md: About: link /${kind}/${eid}/ points nowhere`);
+  // About links to the site's own work pages must point at an entry that exists.
+  for (const [, eid] of p.about.matchAll(/\]\(\/work\/([^/)]+)\/?\)/g)) {
+    if (p.byId.get(eid)?.section !== 'Work') errs.push(`PROFILE.md: About: link /work/${eid}/ points nowhere`);
   }
   return errs;
 }
@@ -398,7 +383,6 @@ export function parseProfile(raw: string): Profile {
         photo: str(f.photo) ?? null,
         resume: str(f.resume) ?? null,
         languages: list<string>(f.languages).map(String),
-        proof: list<string>(f.proof).map(String),
       };
     } else if (s.heading === 'About') {
       about = join(s.lines);

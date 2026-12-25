@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { test } from 'node:test';
+import config from '../../astro.config.mjs';
 import { parseProfile } from './profile.ts';
 
 const real = fs.readFileSync('PROFILE.md', 'utf8');
@@ -22,9 +23,9 @@ test('a measurement in the text that is not declared fails', () => {
   assert.throws(() => parseProfile(bad), /drop-detection: measurements in the text that are not in numbers: 3x/);
 });
 
-test('a demo id that points nowhere fails', () => {
-  const bad = broken('demo: which-hand', 'demo: which-hands');
-  assert.throws(() => parseProfile(bad), /demo "which-hands" points nowhere/);
+test('a number in the short line that is not declared fails', () => {
+  const bad = broken('short: "99.2% accuracy at 30+ FPS"', 'short: "99.9% accuracy at 30+ FPS"');
+  assert.throws(() => parseProfile(bad), /face-recognition: measurements in the text that are not in numbers: 99\.9%/);
 });
 
 test('a checked number without its date fails', () => {
@@ -73,4 +74,13 @@ test('a fifth focus label fails', () => {
 test('an About link to a work page that does not exist fails', () => {
   const bad = broken('[Porchlamp](/work/porchlamp/)', '[Porchlamp](/work/porch-lamp/)');
   assert.throws(() => parseProfile(bad), /About: link \/work\/porch-lamp\/ points nowhere/);
+});
+
+test('the addresses of the demo pages that were taken down lead to work pages that exist', () => {
+  const { byId } = parseProfile(real);
+  assert.equal(config.redirects?.['/demos/'], '/work/');
+  for (const demo of ['barcode-reader', 'which-hand', 'face-attention']) {
+    const to = String(config.redirects?.[`/demos/${demo}/`]);
+    assert.equal(byId.get(to.match(/^\/work\/([^/]+)\/$/)?.[1] ?? '')?.section, 'Work', `/demos/${demo}/ leads to ${to}`);
+  }
 });

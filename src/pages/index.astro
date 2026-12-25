@@ -1,27 +1,26 @@
 ---
 import Base from '../layouts/Base.astro';
-import WorkCard from '../components/WorkCard.astro';
-import Fig from '../components/Fig.astro';
-import EntryRow from '../components/EntryRow.astro';
+import HomePicture from '../figures/HomePicture.astro';
 import {
-  AREA_META, AREA_ORDER, byAreaInTurn, byDate, byPriority, entryHref, fmtSpan, identity, isFloor, numberRef, profile,
-  section, sloganLines, work,
+  AREA_META, byAreaInTurn, byDate, entryHref, fmtDate, fmtSpan, identity, isExternal, profile, readMinutes, section,
+  sloganLines, work, years,
 } from '../lib/site';
 
-const proof = identity.proof.map(numberRef);
+// One project from each area with its picture, then the rest of the first-rank work in a line each.
 const featured = byAreaInTurn(work().filter((e) => e.priority === 1));
 const jobs = byDate(section('Experience'));
-const demos = byPriority(section('Demos'));
-const writing = byDate(section('Writing')).slice(0, 4);
-const notes = byPriority(section('Notes')).slice(0, 4);
-const oss = profile.byId.get('oss-summary');
-const ossNums = oss?.numbers ?? [];
+const oss = profile.byId.get('oss-summary')!;
+const merged = oss.numbers.find((n) => n.id === 'merged')!;
+const rows = (es: typeof featured, line: (e: (typeof featured)[number]) => string | undefined) =>
+  es.map((e) => ({ href: entryHref(e), title: e.title, line: line(e) }));
+const more = rows(featured.slice(4), (e) => e.short ?? e.one_line);
+const articles = rows(byDate(section('Writing')).slice(0, 2), (e) => `${fmtDate(e.date)} · ${e.venue}`);
 // The first word of each slogan line is bold, as on the link-preview card.
 const slogan = sloganLines.map((line) => {
   const [key, ...rest] = line.split(' ');
   return { key, rest: rest.join(' ') };
 });
-// The Contact section leads with LinkedIn, where most people reach out now; email and the other main links follow.
+// LinkedIn leads, where most people reach out now; email and the other main links follow.
 const linkedin = identity.links.find((l) => l.url.includes('linkedin.com'));
 const contacts = [
   ...(linkedin ? [{ label: linkedin.label, href: linkedin.url }] : []),
@@ -41,161 +40,115 @@ const contacts = [
       <h1 class="display">{slogan.map(({ key, rest }, i) => <>{i > 0 && ' '}<span class="slogan-line"><b>{key}</b>{` ${rest}`}</span></>)}</h1>
       <p class="lede">{identity.lede}</p>
       <div class="btn-row">
-        <a class="btn primary" href="/work/">See all projects →</a>
-        {identity.resume && <a class="btn" href={identity.resume}>Resume (PDF)</a>}
-        <a class="btn" href="/about/">About me</a>
-        {identity.email && <a class="btn" href={`mailto:${identity.email}`}>Email</a>}
-      </div>
-    </div>
-    <div class="proof" aria-label="Headline results">
-      {proof.map(({ entry, num }) => (
-        <a href={entryHref(entry)} title={num.status === 'checked' ? `Checked ${num.as_of} at a public source` : 'Reported: no public source to check'}>
-          <span class="stat-value">{num.value}</span>
-          <span class="stat-what">{num.what}</span>
-          <span class="stat-src">{num.status === 'checked' ? <><span class="ok">●</span> checked</> : '○ reported'}</span>
-          <span class="stat-src" style="color:var(--accent-ink)">{entry.title} →</span>
-        </a>
-      ))}
-    </div>
-  </section>
-
-  <section class="section">
-    <div class="wrap">
-      <div class="section-head">
-        <div>
-          <p class="eyebrow">What I work on</p>
-          <h2>One habit in every area: measure what each change bought</h2>
-        </div>
-        <a class="more" href="/work/">All work →</a>
-      </div>
-      <div class="grid four">
-        {AREA_ORDER.map((a) => (
-          <a class="card area-card" data-area={a} href={`/work/#${a}`} style="text-decoration:none">
-            <h3>{AREA_META[a].label}</h3>
-            <p class="one-line">{AREA_META[a].blurb}</p>
-          </a>
-        ))}
+        <a class="btn primary" href="/work/">All projects →</a>
+        {linkedin && <a class="btn" href={linkedin.url}>{linkedin.label}</a>}
+        {identity.resume && <a class="btn" href={identity.resume}>Resume</a>}
       </div>
     </div>
   </section>
 
   <section class="section">
     <div class="wrap">
-      <div class="section-head">
-        <div>
-          <p class="eyebrow">Selected work</p>
-          <h2>The work I would show first</h2>
-          <p>Each card opens the full story: the problem, what I did, the result, and where the number comes from.</p>
-        </div>
-        <a class="more" href="/work/">All projects →</a>
-      </div>
+      <h2>The work I would show first</h2>
       <div class="grid two">
-        {featured.map((e) => <WorkCard entry={e} feature />)}
-      </div>
-    </div>
-  </section>
-
-  <section class="section">
-    <div class="wrap">
-      <div class="section-head">
-        <div>
-          <p class="eyebrow">Demos lab</p>
-          <h2>Try the ideas in your browser</h2>
-          <p>Rebuilt from scratch with public techniques. Each page shows how it works today; live versions are on the way.</p>
-        </div>
-        <a class="more" href="/demos/">All demos →</a>
-      </div>
-      <div class="grid three">
-        {demos.map((d) => (
-          <article class="card feature">
-            <Fig id={d.id} />
+        {featured.slice(0, 4).map((e) => (
+          <article class="card feature" data-area={e.area}>
+            <div class="fig"><HomePicture entry={e} /></div>
             <div class="body">
-              <div class="meta"><span class="chip">{d.status === 'live' ? 'Live' : 'Planned'}</span></div>
-              <h3><a href={entryHref(d)}>{d.title}</a></h3>
-              <p class="one-line">{d.summary.split('. ')[0]}.</p>
+              <div class="meta"><span class="dot" />{AREA_META[e.area!].label} · {years(e)}</div>
+              <h3><a href={entryHref(e)}>{e.title}</a></h3>
+              <p class="one-line">{e.short ?? e.one_line}</p>
+              <span class="more">How it was done, {readMinutes(e)} min →</span>
             </div>
           </article>
         ))}
       </div>
+      <ul class="rows">
+        {more.map((r) => <li><a href={r.href}><span>{r.title}<small>{r.line}</small></span></a></li>)}
+      </ul>
+      <a class="more" href="/work/">All projects →</a>
     </div>
   </section>
 
   <section class="section">
     <div class="wrap">
-      <div class="section-head">
-        <div>
-          <p class="eyebrow">Experience</p>
-          <h2>Phones, chips and frameworks</h2>
-        </div>
-        <a class="more" href="/experience/">Full timeline →</a>
-      </div>
-      <div class="mini-timeline">
-        {jobs.map((j) => (
-          <a href={entryHref(j)}>
-            <div class="when">{fmtSpan(j)}</div>
-            <div class="org">{j.org}</div>
-            <div class="role">{j.title_field}</div>
-          </a>
-        ))}
-      </div>
+      <h2>Open source</h2>
+      <p class="oss"><a href={merged.source}><b>{merged.value}</b> {merged.what}</a>, {oss.short}.</p>
+      <a class="more" href="/open-source/">Open source →</a>
     </div>
   </section>
 
   <section class="section">
     <div class="wrap">
-      <div class="section-head">
-        <div>
-          <p class="eyebrow">Open source</p>
-          <h2>Merged upstream, in the open</h2>
-          {oss?.summary && <p>{oss.summary}</p>}
-        </div>
-        <a class="more" href="/open-source/">Open source →</a>
-      </div>
-      <div class="numbers">
-        {ossNums.map((n) => (
-          <div class="num">
-            <div class="stat-value">{n.value}</div>
-            <div class="stat-what">{n.what}</div>
-            <a class="stat-src" href={n.source} aria-label={isFloor(n) ? `Live list for ${n.value} ${n.what}` : `Source for ${n.value} ${n.what} (checked ${n.as_of})`}><span class="ok">●</span> {isFloor(n) ? 'live list ↗' : `checked ${n.as_of}`}</a>
-          </div>
-        ))}
-      </div>
+      <h2>Where I have worked</h2>
+      <ol class="jobs">
+        {jobs.map((j) => <li><b>{j.title_field}</b><small>{fmtSpan(j)} · {j.org}</small></li>)}
+      </ol>
+      <a class="more" href="/experience/">Full timeline →</a>
     </div>
   </section>
 
   <section class="section">
-    <div class="wrap grid two" style="gap:3rem">
-      <div>
-        <div class="section-head">
-          <div>
-            <p class="eyebrow">Writing</p>
-            <h2>Articles</h2>
-          </div>
-          <a class="more" href="/writing/">All writing →</a>
-        </div>
-        <ul class="list">{writing.map((e) => <EntryRow entry={e} />)}</ul>
-      </div>
-      <div>
-        <div class="section-head">
-          <div>
-            <p class="eyebrow">Notes</p>
-            <h2>The knowledge base</h2>
-          </div>
-          <a class="more" href="/notes/">All notes →</a>
-        </div>
-        <ul class="list">{notes.map((e) => <EntryRow entry={e} />)}</ul>
-      </div>
+    <div class="wrap">
+      <h2>Articles</h2>
+      <ul class="rows">
+        {articles.map((r) => <li><a class:list={{ out: isExternal(r.href) }} href={r.href}><span>{r.title}<small>{r.line}</small></span></a></li>)}
+      </ul>
+      <a class="more" href="/writing/">All writing →</a>
     </div>
   </section>
 
   <section class="section">
-    <div class="wrap narrow">
-      <p class="eyebrow">Contact</p>
+    <div class="wrap">
       <h2>Working on on-device ML, computer vision or fast inference?</h2>
-      <p class="lede">I am glad to talk about roles, collaborations and hard problems where a model has to fit.</p>
+      <p>I am glad to talk about roles, collaborations and hard problems where a model has to fit.</p>
       <div class="btn-row">
         {contacts.map((c, i) => <a class={i === 0 ? 'btn primary' : 'btn'} href={c.href}>{c.label}</a>)}
       </div>
     </div>
   </section>
 </Base>
+
+<style>
+  .btn {
+    min-height: 2.75rem;
+  }
+  .rows,
+  .jobs {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .rows a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    min-height: 2.75rem;
+    padding: 0.55rem 0;
+    border-top: 1px solid var(--line);
+    font: 600 0.97rem/1.4 var(--font-sans);
+    text-decoration: none;
+  }
+  .rows a::after {
+    content: '→' / '';
+    color: var(--accent-ink);
+  }
+  .rows a.out::after {
+    content: '↗' / '';
+  }
+  small {
+    display: block;
+    font-weight: 400;
+    font-size: 0.85rem;
+    line-height: 1.5;
+    color: var(--ink-3);
+  }
+  .jobs {
+    padding-left: 1.1rem;
+    border-left: 2px solid var(--line-2);
+  }
+  .jobs b {
+    font-weight: 600;
+  }
+</style>

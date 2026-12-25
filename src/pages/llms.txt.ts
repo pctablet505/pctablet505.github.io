@@ -20,7 +20,7 @@ export const GET: APIRoute = ({ site }) => {
   lines.push('## Pages', '');
   for (const [t, p] of [
     ['Experience', '/experience/'], ['Open source', '/open-source/'], ['Writing', '/writing/'], ['Notes', '/notes/'],
-    ['Demos', '/demos/'], ['Education and certificates', '/certificates/'], ['About', '/about/'],
+    ['Education and certificates', '/certificates/'], ['About', '/about/'],
   ]) lines.push(`- [${t}](${abs(p)})`);
   lines.push('', '## Writing', '');
   for (const e of byPriority(section('Writing'))) lines.push(`- [${e.title}](${e.url}) (${e.venue}, ${e.date})`);

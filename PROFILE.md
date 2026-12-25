@@ -14,8 +14,6 @@ lede: "The model you need rarely fits where it has to run, and the number you ar
 # Four short labels under the slogan on the link-preview card, in the slogan's order.
 focus: [LLM inference, Computer vision, On-device AI, Automated trading]
 location: India
-# The numbers the home page leads with, as entry-id.number-id: one per beat of the slogan.
-proof: [glm53-one-gpu.decode, damaged-barcodes.read-rate, drop-detection.parameters, rl-alpha-labs.tiers]
 # The live site's contact address; confirm before launch.
 email: "work.rahul126@gmail.com"
 links:
@@ -137,6 +135,7 @@ start: 2022-07
 end: 2024-08
 priority: 1
 one_line: "Read 90%+ of damaged barcodes correctly on its damaged test set, where a commercial scanning SDK read 70%, with models trained on 10M+ synthetic images."
+short: "Read 90%+ of damaged barcodes correctly on its damaged test set, where a commercial scanning SDK read 70%."
 skills: [YOLO, Mask R-CNN, U-Net, ResNet, synthetic data, OpenCV, TFLite, Android, Kotlin, Python]
 numbers:
   - id: read-rate
@@ -169,7 +168,6 @@ numbers:
     what: per model, on a Galaxy S21 FE
     status: reported
     source: owner
-demo: barcode-reader
 ```
 Knox Capture lets a phone do an enterprise barcode scanner's job. On industrial sites the codes are blurred, partly
 covered, seen at an angle or shining under lights, and a scanner that reads the wrong number is worse than one that
@@ -208,6 +206,7 @@ start: 2023-03
 end: 2024-08
 priority: 1
 one_line: "A multi-face recognition engine at 99.2% accuracy and 30+ FPS on edge devices, with face search cut from 1,200 ms to 87 ms."
+short: "99.2% accuracy at 30+ FPS"
 skills: [face detection, face embeddings, YOLO, ONNX, OpenCV, embedding search, Python, Android]
 numbers:
   - id: accuracy
@@ -230,7 +229,6 @@ numbers:
     what: registered users
     status: reported
     source: LinkedIn
-demo: face-attention
 ```
 Recognises several faces at once in live camera frames, video and photos, on Android, Windows and Linux, for access
 control. I replaced a face detector that missed faces, trained a classifier on a custom set of face embeddings, and moved
@@ -312,7 +310,6 @@ numbers:
     what: fewer false positives from multi-frame validation
     status: reported
     source: LinkedIn
-demo: face-attention
 related: [exam-proctoring]
 ```
 Reads facial expression, eye movement, yawns and head pose, and confirms a signal across several frames before raising
@@ -461,6 +458,7 @@ area: sensing
 status: shipped
 priority: 1
 one_line: "Told which hand holds a phone, right 90%+ of the time over 30+ seconds, and who holds it, without deep learning."
+short: "Tells which hand holds it, with 90%+ accuracy over 30+ seconds"
 skills: [behavioural biometrics, sensor fusion, anomaly detection, Android]
 numbers:
   - id: hand
@@ -473,7 +471,6 @@ numbers:
     what: the same, about, over shorter windows
     status: reported
     source: owner
-demo: which-hand
 ```
 An Android service that works out in real time whether the phone is in the left or right hand, then combines that with
 swipes, taps, walking pattern and other sensor signals to keep checking who is using the phone. When the pattern looks
@@ -575,6 +572,7 @@ status: published
 date: 2026-09-02
 priority: 1
 one_line: "Served a 181 GiB mixture-of-experts LLM from one 96 GiB GPU and took decoding from 10.8 to 15.0 tokens/s shipped, 16.5 at peak."
+short: "A 181 GiB LLM served from one 96 GiB GPU"
 skills: [LLM inference, mixture of experts, CUDA kernels, expert caching, vLLM, NVFP4]
 numbers:
   - id: fit
@@ -681,6 +679,7 @@ start: 2025-12
 end: 2026-07
 priority: 1
 one_line: "Built the LiteRT export path in Keras and KerasHub: a trained model to a phone-ready file in one call, on TensorFlow and PyTorch."
+short: "On TensorFlow and PyTorch"
 skills: [Keras, KerasHub, LiteRT, TFLite, TensorFlow, PyTorch, model export]
 links:
   - {label: "keras#21674", url: "https://github.com/keras-team/keras/pull/21674"}
@@ -1300,6 +1299,7 @@ links:
 ```yaml
 id: oss-summary
 priority: 1
+short: "most of them in Keras and KerasHub"
 numbers:
   - id: merged
     value: "100+"
@@ -1539,44 +1539,6 @@ url: "https://rlalphalabs.com/research/open-problems.html"
 related: [rl-alpha-labs]
 ```
 Research problems the lab has not solved, written for collaborators.
-
-## Demos
-
-### Damaged barcode reader
-```yaml
-id: barcode-reader
-priority: 1
-status: planned
-related: [damaged-barcodes]
-now: "An animation, drawn by code, of a barcode being damaged step by step and read back, including the point where the reader refuses."
-live_url: ""
-```
-Point a camera at a scuffed barcode, or upload a photo, and watch it get found, cleaned up and read, or refused when the
-damage is too much. Rebuilt from scratch with public techniques.
-
-### Which hand are you using?
-```yaml
-id: which-hand
-priority: 1
-status: planned
-related: [behavioural-identification]
-now: "An animation of touch and motion signals from a left-hand and a right-hand grip, side by side."
-live_url: ""
-```
-Tap and swipe a few times on your phone and the page guesses which hand holds it: the first signal in telling users
-apart by behaviour. Rebuilt from scratch with public techniques.
-
-### Face and attention on camera
-```yaml
-id: face-attention
-priority: 2
-status: planned
-related: [face-recognition, attention-detection]
-now: "An animation of face landmarks, head pose and an attention signal over a short drawn sequence."
-live_url: ""
-```
-Live face landmarks with attention and expression signals from your camera. Rebuilt from scratch with public
-techniques.
 
 ## Education
 

@@ -21,6 +21,13 @@ export default defineConfig({
   site: 'https://pctablet505.github.io',
   integrations: [sitemap({ filter: (page) => !page.endsWith('/404/') && !page.endsWith('/social-card/') })],
   build: { format: 'directory' },
+  // The demo pages were taken down; each old address leads to the project it was about.
+  redirects: {
+    '/demos/': '/work/',
+    '/demos/barcode-reader/': '/work/damaged-barcodes/',
+    '/demos/which-hand/': '/work/behavioural-identification/',
+    '/demos/face-attention/': '/work/attention-detection/',
+  },
   devToolbar: { enabled: false },
   vite: { plugins: [profileReload] },
 });

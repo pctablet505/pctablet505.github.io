@@ -4,8 +4,7 @@ import Base from '../layouts/Base.astro';
 import sketch from '../assets/sketch.jpg';
 import { md, mdInline } from '../lib/md';
 import { imageFor } from '../lib/images';
-import type { Entry } from '../lib/profile';
-import { byDate, entryHref, identity, linksAt, profile, section } from '../lib/site';
+import { byDate, entryHref, identity, linksAt, profile, section, years } from '../lib/site';
 
 const photo = identity.photo ? imageFor(identity.photo) : sketch;
 // The About text in PROFILE.md: an opening line, which is the page title, then ### sections. A section's #### parts
@@ -27,11 +26,6 @@ const sections = parts.map((part) => {
 });
 // The path: the main jobs, then the degrees, newest first, in years. Every role in full is on the Experience page.
 const path = [...byDate(section('Experience')).filter((e) => e.priority <= 2), ...byDate(section('Education'))];
-const year = (d?: string) => (d === 'present' ? 'now' : (d ?? '').slice(0, 4));
-const years = (e: Entry) => {
-  const [from, to] = [year(e.start ?? e.date), year(e.end)];
-  return to && to !== from ? `${from} – ${to}` : from;
-};
 // LinkedIn leads, as on the home page; email and the other main links follow.
 const linkedin = identity.links.find((l) => l.url.includes('linkedin.com'));
 const contacts = [

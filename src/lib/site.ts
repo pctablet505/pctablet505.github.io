@@ -82,14 +82,19 @@ export function fmtSpan(e: Entry): string {
   return fmtDate(e.date);
 }
 
+// The same span in years: "2022 – 2024", "2025 – now".
+const year = (d?: string) => (d === 'present' ? 'now' : (d ?? '').slice(0, 4));
+export function years(e: Entry): string {
+  const [from, to] = [year(e.start ?? e.date), year(e.end)];
+  return to && to !== from ? `${from} – ${to}` : from;
+}
+
 export const isExternal = (href: string) => /^https?:\/\//.test(href);
 
 export function entryHref(e: Entry): string {
   switch (e.section) {
     case 'Work':
       return `/work/${e.id}/`;
-    case 'Demos':
-      return `/demos/${e.id}/`;
     case 'Experience':
       return `/experience/#${e.id}`;
     case 'Open source':
@@ -111,12 +116,6 @@ export function readMinutes(e: Entry): number {
 
 export const isCaseStudy = (e: Entry) => e.parts.length > 0;
 
-export function numberRef(ref: string): { entry: Entry; num: Num } {
-  const [eid, nid] = ref.split('.');
-  const entry = profile.byId.get(eid)!;
-  return { entry, num: entry.numbers.find((n) => n.id === nid)! };
-}
-
 // A checked floor ("100+") stays true as the count grows, so it links the live list instead of a read date.
 export const isFloor = (n: Num): boolean => n.status === 'checked' && /^\d[\d,]*\+$/.test(n.value);
 
@@ -125,8 +124,7 @@ export const workIn = (area: Area) => byPriority(work().filter((e) => e.area ===
 export const workAt = (org: string) => byPriority(work().filter((e) => e.org === org));
 export const related = (e: Entry): Entry[] =>
   e.related.map((id) => profile.byId.get(id)).filter((x): x is Entry => Boolean(x));
-export const usedBy = (e: Entry): Entry[] =>
-  profile.entries.filter((x) => x.related.includes(e.id) || x.demo === e.id);
+export const usedBy = (e: Entry): Entry[] => profile.entries.filter((x) => x.related.includes(e.id));
 
 export const jobLabel = (org?: string): string => {
   if (!org || org === 'personal') return 'Independent';
