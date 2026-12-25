@@ -814,7 +814,7 @@ a.stat-src:hover {
   margin: 2.6rem 0 0.9rem;
 }
 
-/* Entry page */
+/* Entry page: the result, the story and the text first; numbers, links and skills after them, at every width. */
 .entry-head {
   padding-block: clamp(2.5rem, 6vw, 4.5rem) 1.75rem;
 }
@@ -839,6 +839,18 @@ a.stat-src:hover {
 .entry-head .chips {
   margin-top: 1.25rem;
 }
+.entry-meta {
+  margin: 1.25rem 0 0;
+  font-size: 0.75rem;
+  color: var(--ink-3);
+}
+.entry-meta a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 1.55rem;
+  text-decoration-color: var(--line-2);
+  text-underline-offset: 0.2em;
+}
 .entry-body {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 15rem;
@@ -846,43 +858,51 @@ a.stat-src:hover {
   align-items: start;
   padding-bottom: 4rem;
 }
+.entry-body > div > figure {
+  margin-bottom: 2rem;
+}
 .entry-aside {
   position: sticky;
   top: 5rem;
-  display: flex;
-  flex-direction: column;
-  gap: 1.5rem;
-  font-size: 0.9rem;
 }
-.entry-aside h2 {
+.entry-end {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
+  gap: 1.75rem 2rem;
+  margin-top: 2.75rem;
+}
+#numbers {
+  grid-column: 1 / -1;
+}
+.entry-end p {
+  margin: 0;
+}
+.entry-aside,
+.entry-end {
+  font-size: 0.9rem;
+  color: var(--ink-2);
+}
+:is(.entry-aside, .entry-end) h2 {
   font: 600 0.75rem/1 var(--font-mono);
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--ink-3);
   margin-bottom: 0.6rem;
 }
-.entry-aside ul {
+:is(.entry-aside, .entry-end) ul {
   list-style: none;
   margin: 0;
   padding: 0;
   display: grid;
   gap: 0.2rem;
 }
-.entry-aside ul.chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem;
-}
-.entry-aside ul:not(.chips) a {
+:is(.entry-aside, .entry-end) ul a {
   display: inline-flex;
   align-items: center;
   min-height: 1.55rem;
-}
-.entry-aside a {
   text-decoration: none;
-  color: var(--ink-2);
 }
-.entry-aside a:hover {
+:is(.entry-aside, .entry-end) ul a:hover {
   color: var(--accent-ink);
 }
 @media (max-width: 900px) {
@@ -892,19 +912,21 @@ a.stat-src:hover {
   }
   .entry-aside {
     position: static;
-    order: -1;
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
-    gap: 1rem 1.5rem;
-    padding: 1rem 1.25rem;
-    background: var(--surface);
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
   }
-  .entry-aside ul:not(.chips):not(.list) {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.15rem 0.9rem;
+  /* The jump list is for wide screens: on a phone it would push the story down. */
+  nav.entry-aside {
+    display: none;
+  }
+}
+@media (max-width: 520px) {
+  #numbers .numbers {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #numbers .num {
+    padding: 0.75rem;
+  }
+  #numbers .stat-value {
+    font-size: 1.15rem;
   }
 }
 .depth {
