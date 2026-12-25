@@ -25,8 +25,10 @@ These rules govern the layout, responsive behavior, color contrast, interactive 
 1. **`.site-header .nav` Breakpoint & Overflow:**
    - Keep `.site-header .nav` inline on Row 1 down to `680px` (it fits cleanly at `768px` tablet width).
    - Below `680px` the links wrap onto a second row when they do not fit (large text, very narrow screens). Never let them scroll sideways or fade out at the edge: both cut off the last link (`"About"`) with nothing to show that it is there.
-3. **Mobile & Tablet Case-Study Table of Contents (`aside.entry-aside`):**
-   - At `@media (max-width: 900px)`, `.entry-aside` (`"On this page"`) must set `order: -1` so readers see the section jump links (`Problem`, `Approach`, `Results`) at the top of the case study rather than below the entire article and related-projects list.
+2. **Project Page Reading Order (`/work/[id]/`):**
+   - Story first, at every width: the result (the one-line summary), the figure or step story, then the text (`Problem`, `Approach`, `Results`). `Numbers`, `Links`, `Related` and `Skills` (`.entry-end`) come after the text, and `More in …` closes the page. On phones the number cards sit two to a row (`#numbers .numbers`), the one exception to rule 1.4.
+   - Keep the DOM in that order and never move a block with CSS `order`, so screen readers and keyboards meet the page as it looks.
+   - The jump list (`nav.entry-aside`, `"On this page"`) is a side column on wide screens only. At `@media (max-width: 900px)` it is hidden, because above the text it would push the story down.
 
 ---
 
@@ -50,7 +52,7 @@ These rules govern the layout, responsive behavior, color contrast, interactive 
    - Clicking `Previous step`, `Next step`, or any `Step N` dot (`byHand = true`) must pause auto-advance (`wanted: false`) so the figure does not advance away while the reader is inspecting a chosen step.
    - Manual step changes must set `aria-live="polite"` on `.story-live` (wrapping both `.story-step` and `.story-text`) before updating text.
 3. **Touch Targets & Link Affordances:**
-   - Interactive links and buttons (`.stat-src`, `.more`, `.card .foot a.go`, `.crumbs a`, `.entry-aside a`, `.site-footer a`, `.story-dot`) must maintain at least `24×24px` (`>= 1.5rem`) target height.
+   - Interactive links and buttons (`.stat-src`, `.more`, `.card .foot a.go`, `.crumbs a`, `.entry-meta a`, `.entry-aside a`, `.entry-end a`, `.names a`, `.site-footer a`, `.story-dot`) must maintain at least `24×24px` (`>= 1.5rem`) target height.
    - Repeated utility links (`"the project →"`, `"● live list ↗"`, `"Also on Medium ↗"`) must carry a contextual `aria-label` naming the target entry or subject.
    - Prose/timeline links outside cards (such as `.about-path a` on `/about/`) must include visible link affordance (`color: var(--accent-ink)`, underline decoration, and `→`).
    - Decorative `<svg>` icons inside labeled buttons/links (`.site-header .icon-btn svg`) must set `aria-hidden="true" focusable="false"`.

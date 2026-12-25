@@ -4,11 +4,10 @@ import { STATUS_LABEL, entryHref, fmtSpan, isExternal, jobLabel } from '../lib/s
 
 interface Props {
   entry: Entry;
-  showOrg?: boolean;
 }
-const { entry: e, showOrg = true } = Astro.props;
+const { entry: e } = Astro.props;
 const href = entryHref(e);
-const meta = [showOrg && e.section === 'Work' ? jobLabel(e.org) : '', e.venue ?? e.issuer ?? '', e.status ? STATUS_LABEL[e.status] : '']
+const meta = [e.section === 'Work' ? jobLabel(e.org) : '', e.venue ?? e.issuer ?? '', e.status ? STATUS_LABEL[e.status] : '']
   .filter(Boolean)
   .join(' · ');
 ---
