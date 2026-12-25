@@ -32,7 +32,7 @@ const g = e.chart?.growth;
 const start = Number(g?.start.match(/[\d.]+/)?.[0]);
 const lines = (g?.lines ?? []).map((l, i) => {
   const at = (rate: number, t: number) => start * (1 + rate / 100) ** t;
-  const curve = (rate: number) => Array.from({ length: 41 }, (_, k) => [20 + k * 3.75, 103 - 6.5 * at(rate, (g!.years * k) / 40)]);
+  const curve = (rate: number) => Array.from({ length: 41 }, (_, k) => [20 + k * 3.3, 103 - 6.5 * at(rate, (g!.years * k) / 40)]);
   const ends = [l.rate, ...(l.high ? [l.high] : [])].map((r) => at(r, g!.years).toFixed(1));
   const low = curve(l.rate);
   const high = curve(l.high ?? l.rate);
@@ -44,7 +44,7 @@ const lines = (g?.lines ?? []).map((l, i) => {
     <text x="20" y="26" class="b">Generating 32 tokens, time per call</text>
     {times.map((t, i) => (
       <g>
-        <rect x="20" y={40 + i * 40} width={t.ms * BAR} height="22" rx="4" fill={i ? 'var(--performance)' : 'var(--ink-3)'} />
+        <rect x="20" y={40 + i * 40} width={t.ms * BAR} height="22" rx="4" fill={i ? 'var(--performance)' : 'var(--ink-3)'} opacity={i ? 1 : 0.65} />
         <text x={30 + t.ms * BAR} y={56 + i * 40} class="v">{t.ms} ms, {t.month}</text>
       </g>
     ))}
@@ -76,13 +76,13 @@ const lines = (g?.lines ?? []).map((l, i) => {
     {lines.toReversed().map((l) => <path d={l.d} fill={l.high ? l.color : 'none'} opacity={l.high ? 0.45 : 1} stroke={l.high ? 'none' : l.color} stroke-width="2.6" />)}
     {lines.map((l, i) => (
       <g>
-        <circle cx="170" cy={l.y} r="4" fill={l.color} />
-        <text x="182" y={42 + i * 38}>{l.label}</text>
-        <text x="182" y={58 + i * 38} class="v">{l.value}</text>
+        <circle cx="152" cy={l.y} r="4" fill={l.color} />
+        <text x="164" y={42 + i * 38}>{l.label}</text>
+        <text x="164" y={58 + i * 38} class="v">{l.value}</text>
       </g>
     ))}
     <text x="20" y="119" class="ax">{g.from}</text>
-    <text x="170" y="119" text-anchor="middle" class="ax">{Math.floor(g.from + g.years)}</text>
+    <text x="152" y="119" text-anchor="middle" class="ax">{Math.floor(g.from + g.years)}</text>
   </svg>
 ) : <Fig id={e.id} />}
 

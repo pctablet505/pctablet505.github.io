@@ -1,14 +1,13 @@
 ---
 // Drawn from data: each line grows the chart's start amount at a yearly rate from PROFILE.md, and a line with a
-// `high` rate becomes a band. The tape under the chart lists the ideas the entry closed, also from PROFILE.md.
-import type { Chart, Closed } from '../lib/profile';
+// `high` rate becomes a band.
+import type { Chart } from '../lib/profile';
 interface Props {
   chart: Chart;
-  closed?: Closed;
   verdict?: string;
   big?: boolean;
 }
-const { chart, closed, verdict, big = false } = Astro.props;
+const { chart, verdict, big = false } = Astro.props;
 const g = chart.growth!;
 const amountText = g.start.match(/\d+(?:\.\d+)?/)![0];
 const amount = Number(amountText);
@@ -17,7 +16,7 @@ const money = (v: string) => g.start.replace(amountText, v);
 const X0 = 24;
 const X1 = 296;
 const YTOP = 56;
-const YBOT = 214;
+const YBOT = 244;
 const N = 60;
 // One loop: the lines draw in the first 18%, hold, and fade out in the last 6%.
 const LOOP = '16s';
@@ -72,35 +71,20 @@ for (const l of [...lines].sort((a, b) => a.endY - b.endY)) {
 const ticks = [amount, vmax / 2, vmax];
 const pillW = verdict ? verdict.length * 5.9 + 22 : 0;
 
-// The tape: one item per closed idea, spaced by character count (the font is monospaced).
-const CW = 6;
-const TAPE_X = 122;
-let w = 0;
-const items = (closed?.ideas ?? []).map((i) => {
-  const x = w;
-  w += (`▼ ${i.idea} · ${i.why}`.length + 5) * CW;
-  return { ...i, x };
-});
-const tapeSeconds = Math.round(w / 28);
 const id = big ? 'gc-big' : 'gc-card';
 const label = [
   `${chart.title}.`,
   ...lines.map((l) => `${l.label}: ${l.rate}%${l.high ? `–${l.high}%` : ''} a year, ${l.value} after ${g.years} years.`),
   verdict ? `${verdict}.` : '',
-  closed ? `${closed.ideas.length} ideas closed: ${closed.ideas.map((i) => `${i.idea} (${i.why})`).join('; ')}.` : '',
 ].join(' ');
 ---
 <svg viewBox="0 0 480 270" role="img" aria-label={label} class:list={['gc', { big }]}>
   <defs>
     <clipPath id={`${id}-reveal`}>
-      <rect x={X0 - 6} y="0" width={X1 - X0 + 12} height="236">
+      <rect x={X0 - 6} y="0" width={X1 - X0 + 12} height="270">
         <animate attributeName="width" values={`0;${X1 - X0 + 12};${X1 - X0 + 12}`} keyTimes={`0;${R};1`} dur={LOOP} repeatCount="indefinite" />
       </rect>
     </clipPath>
-    <linearGradient id={`${id}-fade`} x1="0" x2="1">
-      <stop offset="0" style="stop-color:var(--surface);stop-opacity:1" />
-      <stop offset="1" style="stop-color:var(--surface);stop-opacity:0" />
-    </linearGradient>
   </defs>
 
   <text x="24" y="24" class="t">{chart.title}</text>
@@ -153,22 +137,6 @@ const label = [
     )}
   </g>
 
-  {closed && (
-    <g class="ticker">
-      <rect x="0" y="236" width="480" height="34" class="band-bg" />
-      <line x1="0" x2="480" y1="236" y2="236" class="rule" />
-      <g class="tape" style={`--w:${w};--t:${tapeSeconds}s`}>
-        {[0, w].map((off) =>
-          items.map((i) => (
-            <text x={TAPE_X + off + i.x} y="257" class="item"><tspan class="dn">▼</tspan> {i.idea} <tspan class="why">· {i.why}</tspan></text>
-          )),
-        )}
-      </g>
-      <rect x="0" y="237" width={TAPE_X - 10} height="33" class="band-bg" />
-      <rect x={TAPE_X - 10} y="237" width="24" height="33" fill={`url(#${id}-fade)`} />
-      <text x="16" y="257" class="badge">{closed.ideas.length} CLOSED</text>
-    </g>
-  )}
 </svg>
 
 <style>
@@ -229,27 +197,6 @@ const label = [
     font: 600 10.5px var(--font-sans);
     fill: var(--ink);
   }
-  .band-bg {
-    fill: var(--surface);
-  }
-  .rule {
-    stroke: var(--line);
-  }
-  .item {
-    font: 500 10px var(--font-mono);
-    fill: var(--ink-2);
-  }
-  .item .why {
-    fill: var(--ink-3);
-  }
-  .dn,
-  .badge {
-    fill: var(--down);
-  }
-  .badge {
-    font: 700 10px var(--font-mono);
-    letter-spacing: 0.04em;
-  }
   .still {
     display: none;
   }
@@ -275,17 +222,6 @@ const label = [
     0%, 22% { opacity: 0; }
     26%, 100% { opacity: 1; }
   }
-  .tape {
-    animation: gc-tape var(--t) linear infinite;
-  }
-  .gc:hover .tape {
-    animation-play-state: paused;
-  }
-  @keyframes gc-tape {
-    to {
-      transform: translateX(calc(var(--w) * -1px));
-    }
-  }
   @media (prefers-reduced-motion: no-preference) {
     .gc:not(.big) .reveal {
       clip-path: url(#gc-card-reveal);
@@ -306,9 +242,6 @@ const label = [
     }
     .still {
       display: inline;
-    }
-    .tape {
-      animation: none;
     }
   }
 </style>

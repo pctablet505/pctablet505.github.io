@@ -6,13 +6,11 @@ import { bars as layBars, ean13 } from '../lib/ean13';
 const bars = layBars(ean13('5901234123457'), 112, 256).map((b) => ({ x: b.x, w: b.w, tall: b.guard }));
 
 interface Props {
-  big?: boolean;
-  uid?: string;
+  uid: string;
 }
-const { big = false, uid: propUid } = Astro.props;
-const uid = propUid ?? (big ? 'bcb' : 'bc');
+const { uid } = Astro.props;
 ---
-<svg viewBox="0 0 480 270" role="img" aria-label="Animated illustration: a barcode gets blurred, scuffed and caught by glare, is restored and read; then a barcode with most of its middle missing is refused." class:list={['bc', { big }]}>
+<svg viewBox="0 0 480 270" role="img" aria-label="Animated illustration: a barcode gets blurred, scuffed and caught by glare, is restored and read; then a barcode with most of its middle missing is refused." class="bc">
   <defs>
     <filter id={`${uid}-blur`} x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="2.2" /></filter>
     <radialGradient id={`${uid}-glare`} cx="50%" cy="50%" r="50%">

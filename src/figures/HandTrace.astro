@@ -33,12 +33,8 @@ function tilt(x0: number, side: number): string {
   }
   return 'M' + pts.join(' L');
 }
-interface Props {
-  big?: boolean;
-}
-const { big = false } = Astro.props;
 ---
-<svg viewBox="0 0 480 270" role="img" aria-label="Illustration: two phones. On the left-hand phone the thumb's swipe curves one way and taps sit on the left; on the right-hand phone the swipe curves the other way and taps sit on the right." class:list={['ht', { big }]}>
+<svg viewBox="0 0 480 270" role="img" aria-label="Illustration: two phones. On the left-hand phone the thumb's swipe curves one way and taps sit on the left; on the right-hand phone the swipe curves the other way and taps sit on the right." class="ht">
   {phones.map((p) => (
     <g class={`phone ${p.hand}`}>
       <rect x={p.x0} y={Y0} width={W} height={H} rx="16" fill="var(--surface)" stroke="var(--ink-3)" stroke-width="2" />

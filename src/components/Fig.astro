@@ -31,21 +31,18 @@ const tiers = e?.numbers.find((n) => n.id === 'tiers');
 
 const CAPTIONS: Record<string, string> = {
   'damaged-barcodes': 'Illustration drawn by code: a real EAN-13 encoding is damaged, restored and read; a code too damaged to read is refused.',
-  'barcode-reader': 'Illustration drawn by code: a real EAN-13 encoding is damaged, restored and read; a code too damaged to read is refused.',
   'face-recognition': 'Illustration drawn by code: faces found in one frame, each matched by walking a tree index rather than comparing every stored face.',
   'attention-detection': 'Illustration drawn by code: landmarks and head pose; attention drops as the head turns away.',
-  'face-attention': 'Illustration drawn by code: landmarks and head pose; attention drops as the head turns away.',
   'behavioural-identification': 'Illustration drawn by code: swipes curve the other way for each hand, taps sit on the thumb side, and the phone tilts toward the hand.',
-  'which-hand': 'Illustration drawn by code: swipes curve the other way for each hand, taps sit on the thumb side, and the phone tilts toward the hand.',
   'drop-detection': 'Illustration drawn by code from the physics of a 1 m fall, not a recording: free fall reads near 0 g, then the impact spikes.',
   'keras-litert-export': 'Illustration: the export path. The call is the one in the keras.io guide.',
   'snapdragon-speed': 'Illustration: work moves from the CPU to the NPU and DSP, quantized so less data crosses the memory bus.',
 };
 let kind: string | null = null;
-if (['damaged-barcodes', 'barcode-reader'].includes(id)) kind = 'barcode';
-else if (['face-recognition'].includes(id)) kind = 'face-rec';
-else if (['attention-detection', 'face-attention'].includes(id)) kind = 'face-att';
-else if (['behavioural-identification', 'which-hand'].includes(id)) kind = 'hand';
+if (id === 'damaged-barcodes') kind = 'barcode';
+else if (id === 'face-recognition') kind = 'face-rec';
+else if (id === 'attention-detection') kind = 'face-att';
+else if (id === 'behavioural-identification') kind = 'hand';
 else if (id === 'drop-detection') kind = 'drop';
 else if (e?.chart?.bars) kind = 'chart';
 else if (e?.chart?.growth) kind = 'growth';
@@ -57,7 +54,7 @@ const cap =
   kind === 'chart' && e?.chart
     ? `Drawn from the repository's measurements (read ${e.chart.as_of}). ${e.chart.note ?? ''}`
     : kind === 'growth' && e?.chart
-      ? `Drawn from ${new URL(e.chart.source).host} (read ${e.chart.as_of}). ${e.chart.note ?? ''}${e.closed ? ' The tape lists the ideas closed so far.' : ''}`
+      ? `Drawn from ${new URL(e.chart.source).host} (read ${e.chart.as_of}). ${e.chart.note ?? ''}`
       : kind === 'report' && e?.report
         ? `${e.report.charts[0].alt}. From ${e.report.title}, posted ${fmtDate(e.report.date)}.`
         : CAPTIONS[id];
@@ -73,17 +70,17 @@ const cap =
 ) : kind && (
   <figure>
     <div class:list={['fig', { 'fig-big': big }]}>
-      {kind === 'barcode' && <BarcodeDamage big={big} uid={`${id}-${big ? 'b' : 'c'}`} />}
+      {kind === 'barcode' && <BarcodeDamage uid={id} />}
       {kind === 'face-rec' && <FaceLandmarks variant="recognition" big={big} />}
       {kind === 'face-att' && <FaceLandmarks variant="attention" big={big} />}
-      {kind === 'hand' && <HandTrace big={big} />}
+      {kind === 'hand' && <HandTrace />}
       {kind === 'drop' && <DropTrace big={big} />}
       {kind === 'chart' && e?.chart && <DecodeChart chart={e.chart} big={big} />}
       {kind === 'export' && <ExportPipeline big={big} />}
       {kind === 'npu' && <NpuChip big={big} />}
       {kind === 'report' && e?.report && <ReportChart report={e.report} chart={e.report.charts[0]} card={!big} />}
       {kind === 'growth' && e?.chart && (
-        <GrowthChart chart={e.chart} closed={e.closed} verdict={tiers && `Index fund ahead in ${tiers.value} tiers`} big={big} />
+        <GrowthChart chart={e.chart} verdict={tiers && `Index fund ahead in ${tiers.value} tiers`} big={big} />
       )}
     </div>
     {caption && cap && <figcaption>{cap}</figcaption>}
