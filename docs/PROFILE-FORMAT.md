@@ -43,7 +43,7 @@ Parsing, in order:
    order.
 4. Identity has a yaml block directly under its H2 and no entries. About is Markdown under its H2 and no entries: its
    first paragraph is the About page's title, then `### ` headings start the page's sections, and a section's `#### `
-   parts show as cards. Links to the site's own pages are written `/work/<id>/` or `/demos/<id>/`.
+   parts show as cards. Links to the site's own pages are written `/work/<id>/`.
 
 Text is Markdown. Links inside text are fine. No HTML.
 
@@ -59,6 +59,7 @@ Common to every entry:
 | `date` | for single-date things | Same format. Articles, certificates, awards, merges. |
 | `skills` | Experience, Work | List of skill and tool names, as a resume would write them: `[YOLO, U-Net, TFLite, Kotlin]`. |
 | `one_line` | Experience, Work | One sentence of 25 words or fewer, result first. Used on cards and as the base of a resume bullet. Entries with `wording: exact` keep their approved sentence at any length. |
+| `short` | no | The same facts in fewer words, for the home page where `one_line` is too long. In `oss-summary` it finishes the sentence that the `merged` number starts. |
 | `links` | no | List of `{label: ..., url: ...}`. |
 | `related` | no | List of other entry ids. |
 | `wording` | no | `exact`: tools must reuse this entry's text word for word, never rephrase it. |
@@ -74,7 +75,6 @@ Work entries add:
 | `status` | yes | `shipped` (a source says released or deployed), `built` (made; release not stated), `demo`, `prototype`, `research`, `merged`, `proposed` (built and proposed, not merged), `published`, `live`, `in-progress`, `planned`. |
 | `numbers` | if it has any | List; see below. |
 | `figure` | no | `{src: ..., alt: ..., made: ...}`. `made` says how the picture was produced, e.g. "drawn by code from the README's benchmark table". A figure is drawn from data or labelled as an illustration; never a fake result. |
-| `demo` | no | The id of a Demos entry. |
 | `chart` | no | Data for a chart the site draws: `title`, `source` (https), `as_of`, `note`, and one of: `bars`, a list of `{label, value}` (add `off: true` for a setup that was measured but not used); or `growth`, `{from, years, start, lines}`: an amount (`start`, such as `"₹1 lakh"`) grown for `years` from the year `from`, one line per `{label, rate}` in percent a year (add `high` for a range, drawn as a band). The values are the source's exact numbers; `numbers` may round them for text. |
 | `closed` | no | The ideas a research project tested and closed: `source` (https), `as_of`, and `ideas`, a list of `{idea, why}`. If the entry has a number with id `closed`, its value must equal the number of ideas. |
 | `report` | no | Charts from a published report: `title`, `source` (https), `date` posted, `dir` under `src/assets/` holding a `light/` and a `dark/` copy of each chart, and `charts`, a list of `{file, alt}`. The first chart is the entry's figure; the rest show under "Charts from the report". |
@@ -90,9 +90,6 @@ Each item in `numbers`:
 | `source` | yes | `checked`: an https URL anyone can open. `reported`: `resume`, `LinkedIn` or `owner`. Never a private path. |
 | `as_of` | for `checked` | The date the value was re-read. Counts that change (pull requests, projects) always carry it. |
 
-Demos entries: `id`, `priority`, `status` (`planned` or `live`), `related` (the Work ids it comes from), `now` (what the
-page shows today: an animation, a figure), `live_url` (empty until a live version exists).
-
 Certificates, Education and Awards entries: `id`, `priority`, `issuer`, `date` (or `start`/`end`), `url` (verify
 link, if any), `image` (a file in `src/assets/`, if any). Open source entries: `id`, `priority`, and `numbers`,
 `links` or `date` as they apply. Writing entries (articles): `id`, `priority`, `date`, `venue`, `url`. Notes entries
@@ -102,13 +99,11 @@ link, if any), `image` (a file in `src/assets/`, if any). Open source entries: `
 Identity (no entries, one yaml block): `handle`, `name`, `headline` (the slogan the home page leads with, written
 inline with commas; the home page and the card show one part per line), `lede` (one or two sentences under it),
 `focus` (at most four short labels under the slogan on the link-preview card), `location`, `email`, `links` (each
-with a `priority`), `photo`, `resume`, `languages`, and `proof`: the numbers the home page leads with, written as
-`entry-id.number-id`.
+with a `priority`), `photo`, `resume` and `languages`.
 
 ## 3. Sections, in file order
 
-`Identity`, `About`, `Experience`, `Work`, `Open source`, `Writing`, `Notes`, `Demos`, `Education`, `Certificates`,
-`Awards`.
+`Identity`, `About`, `Experience`, `Work`, `Open source`, `Writing`, `Notes`, `Education`, `Certificates`, `Awards`.
 
 ## 4. Rules
 
@@ -117,8 +112,8 @@ with a `priority`), `photo`, `resume`, `languages`, and `proof`: the numbers the
 2. The build stops, and the live site stays as it was, on: an unknown section, an entry without a yaml block, a YAML
    error, a missing required field, a bad id, date, priority, area or status value, a duplicate id, an id reference
    that points nowhere, a `checked` number without an https source and `as_of`, a `chart` or `closed` list with a
-   missing part, a `closed` count that disagrees with its list, an About link to a work or demo page that does not
-   exist, and a measurement in a Work or Experience entry's text
+   missing part, a `closed` count that disagrees with its list, an About link to a work page that does not exist,
+   and a measurement in a Work or Experience entry's text
    that is not in its `numbers`. A measurement is a number with a unit or a sign (`%`, `x`, `ms`, `s`, `tokens/s`,
    `GiB`, `GB`, `MB`, `M`, `k`, a trailing `+`) or with a thousands comma; bare numbers such as versions ("Llama 3.1")
    are not checked. The message names the entry and the line.

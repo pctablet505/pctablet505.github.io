@@ -255,11 +255,11 @@ a.text-link:hover {
 }
 .nav a:hover {
   color: var(--ink);
-  background: var(--surface-2);
+  background-color: var(--surface-2);
 }
 .nav a[aria-current='page'] {
   color: var(--ink);
-  background: var(--surface-2);
+  background-color: var(--surface-2);
   font-weight: 600;
 }
 .tools {
@@ -308,6 +308,9 @@ a.text-link:hover {
     min-height: 2.75rem;
     font-size: 0.875rem;
     padding: 0 0.56rem;
+    /* A full-height target around a smaller marker for the current page. */
+    border-block: 0.4rem solid transparent;
+    background-clip: padding-box;
   }
 }
 

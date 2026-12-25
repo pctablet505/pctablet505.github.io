@@ -64,7 +64,7 @@ const contacts = [
         ))}
       </div>
       <ul class="rows">
-        {more.map((r) => <li><a href={r.href}><span>{r.title}<small>{r.line}</small></span></a></li>)}
+        {more.map((r) => <li><a href={r.href}><span>{r.title} <small>{r.line}</small></span></a></li>)}
       </ul>
       <a class="more" href="/work/">All projects →</a>
     </div>
@@ -82,7 +82,7 @@ const contacts = [
     <div class="wrap">
       <h2>Where I have worked</h2>
       <ol class="jobs">
-        {jobs.map((j) => <li><b>{j.title_field}</b><small>{fmtSpan(j)} · {j.org}</small></li>)}
+        {jobs.map((j) => <li><b>{j.title_field}</b> <small>{fmtSpan(j)} · {j.org}</small></li>)}
       </ol>
       <a class="more" href="/experience/">Full timeline →</a>
     </div>
@@ -92,7 +92,7 @@ const contacts = [
     <div class="wrap">
       <h2>Articles</h2>
       <ul class="rows">
-        {articles.map((r) => <li><a class:list={{ out: isExternal(r.href) }} href={r.href}><span>{r.title}<small>{r.line}</small></span></a></li>)}
+        {articles.map((r) => <li><a class:list={{ out: isExternal(r.href) }} href={r.href}><span>{r.title} <small>{r.line}</small></span></a></li>)}
       </ul>
       <a class="more" href="/writing/">All writing →</a>
     </div>
@@ -128,9 +128,6 @@ const contacts = [
   }
   .card {
     gap: 0;
-  }
-  .card .fig svg {
-    max-height: 9.5rem;
   }
   .card .body {
     gap: 0.3rem;
