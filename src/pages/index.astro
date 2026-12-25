@@ -121,6 +121,9 @@ const contacts = [
   }
   .btn {
     min-height: 2.75rem;
+    max-width: 100%;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
   }
   /* Three buttons stay on one line down to a 360 px screen. */
   .hero .btn {
@@ -133,10 +136,14 @@ const contacts = [
     gap: 0.3rem;
     padding: 0.9rem 1.15rem;
   }
+  .card .meta {
+    flex-wrap: nowrap;
+  }
   .card .one-line {
     line-height: 1.5;
   }
   .card .more {
+    white-space: normal;
     margin-top: auto;
     padding-top: 0.3rem;
   }
