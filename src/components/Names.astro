@@ -22,7 +22,6 @@ const { entries } = Astro.props;
   }
   .names li {
     border-top: 1px solid var(--line);
-    break-inside: avoid;
   }
   /* The whole row is the link, 44px tall or more. */
   .names a {
@@ -42,6 +41,12 @@ const { entries } = Astro.props;
   @media (min-width: 640px) {
     .names {
       grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media print {
+    .names a {
+      min-height: 0;
+      padding: 0.3rem 0;
     }
   }
 </style>
