@@ -840,7 +840,7 @@ a.stat-src:hover {
   margin-top: 1.25rem;
 }
 .entry-meta {
-  margin: 1.25rem 0 0;
+  margin: 2.25rem 0 0;
   font-size: 0.75rem;
   color: var(--ink-3);
 }
@@ -915,14 +915,15 @@ a.stat-src:hover {
   .entry-aside {
     position: static;
   }
-  /* The jump list is for wide screens: on a phone it would push the story down. */
+  /* No room beside the text here, and above it the jump list would push the story down. */
   nav.entry-aside {
     display: none;
   }
 }
 @media (max-width: 520px) {
+  /* Two to a row on phones; one to a row when the reader's text size is larger. */
   #numbers .numbers {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr));
   }
   #numbers .num {
     padding: 0.75rem;

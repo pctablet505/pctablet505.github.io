@@ -28,7 +28,7 @@ These rules govern the layout, responsive behavior, color contrast, interactive 
 2. **`.mini-timeline` Connector Rules:**
    - Anchor `border-top: 2px solid var(--line)` directly on `.mini-timeline > a` (and switch to a `2×2` grid at `<= 860px` and a left-bordered vertical timeline at `<= 560px`) so the orange `::before` milestone dots never float in mid-air when items wrap across rows.
 3. **Project Page Reading Order (`/work/[id]/`):**
-   - Story first, at every width: the result (the one-line summary), the figure or step story, then the text (`Problem`, `Approach`, `Results`). `Numbers`, `Links`, `Related` and `Skills` (`.entry-end`) come after the text, and `More in …` closes the page.
+   - Story first, at every width: the result (the one-line summary), the figure or step story, then the text (`Problem`, `Approach`, `Results`). `Numbers`, `Links`, `Related` and `Skills` (`.entry-end`) come after the text, and `More in …` closes the page. On phones the number cards sit two to a row (`#numbers .numbers`), the one exception to rule 1.4.
    - Keep the DOM in that order and never move a block with CSS `order`, so screen readers and keyboards meet the page as it looks.
    - The jump list (`nav.entry-aside`, `"On this page"`) is a side column on wide screens only. At `@media (max-width: 900px)` it is hidden, because above the text it would push the story down.
 
