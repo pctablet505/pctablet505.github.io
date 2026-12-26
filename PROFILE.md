@@ -1320,7 +1320,7 @@ numbers:
     source: "https://github.com/search?q=is%3Apr+author%3Apctablet505+is%3Amerged+repo%3Akeras-team%2Fkeras+repo%3Akeras-team%2Fkeras-hub&type=pullrequests"
     as_of: 2026-10-28
 ```
-Most of the work is in Keras and KerasHub; the rest is fixes across the Python and ML tooling people use every day.
+The largest part is in Keras and KerasHub; the rest is fixes across the Python and ML tooling people use every day.
 
 ### Python tooling fixes
 ```yaml
