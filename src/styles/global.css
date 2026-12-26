@@ -1287,6 +1287,20 @@ figcaption {
   .tools {
     display: none;
   }
+  /* Paper is white: print in the light colours, whatever the theme on screen. */
+  :root:root {
+    --surface: #ffffff;
+    --surface-2: #f1f5f9;
+    --ink: #0f172a;
+    --ink-2: #334155;
+    --ink-3: #5b6b82;
+    --line: #e2e8f0;
+    --line-2: #cbd5e1;
+    --accent: #b45309;
+    --accent-ink: #92400e;
+    color-scheme: light;
+    font-size: 90%;
+  }
   body {
     background: #fff;
     color: #000;
